@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Retailer Onboarding Process Flow - Updated</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10.6.1/dist/mermaid.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+
+        body { background-color: #f5f7fa; color: #333; line-height: 1.6; overflow-x: hidden; }
+
+        .container { max-width: 1500px; margin: 0 auto; padding: 24px; }
+
+        header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white; padding: 32px 0; border-radius: 12px;
+            margin-bottom: 30px; box-shadow: 0 4px 16px rgba(0,0,0,0.14);
+        }
+        .header-content { max-width: 1200px; margin: 0 auto; padding: 0 28px; }
+        h1 { font-size: 2.2rem; margin-bottom: 10px; font-weight: 700; }
+        .subtitle { font-size: 1.05rem; opacity: 0.88; max-width: 860px; }
+        .version-badge {
+            display: inline-block; margin-top: 14px; padding: 4px 14px;
+            background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.35);
+            border-radius: 20px; font-size: 0.82rem; letter-spacing: 0.5px;
+        }
+
+        /* ── TAB NAV ── */
+        .tab-nav {
+            display: flex; gap: 6px; margin-bottom: 28px; flex-wrap: wrap;
+        }
+        .tab-btn {
+            padding: 10px 20px; border: 2px solid #2a5298; border-radius: 8px;
+            background: white; color: #2a5298; font-weight: 600; font-size: 0.92rem;
+            cursor: pointer; transition: all 0.22s ease;
+        }
+        .tab-btn.active, .tab-btn:hover { background: #2a5298; color: white; }
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+
+        /* ── LAYOUT ── */
+        .two-col { display: flex; gap: 26px; flex-wrap: wrap; margin-bottom: 32px; }
+        .col-left { flex: 1; min-width: 300px; }
+        .col-right { flex: 2.2; min-width: 340px; }
+
+        .card {
+            background: white; border-radius: 10px; padding: 26px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06); margin-bottom: 24px;
+        }
+        .card-blue { border-top: 4px solid #2a5298; }
+        .card-green { border-top: 4px solid #0a7146; }
+        .card-amber { border-top: 4px solid #b54708; }
+        .card-purple { border-top: 4px solid #6941c6; }
+
+        h2 { color: #1e3c72; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 2px solid #eaeaea; font-weight: 600; font-size: 1.2rem; }
+        h3 { color: #2a5298; margin: 18px 0 10px; font-weight: 600; font-size: 1rem; }
+        h4 { color: #1e3c72; margin-bottom: 8px; font-weight: 600; font-size: 0.95rem; }
+        p { margin-bottom: 12px; font-size: 0.93rem; }
+        ul { padding-left: 20px; margin-bottom: 14px; }
+        li { margin-bottom: 7px; font-size: 0.92rem; }
+
+        /* ── PATH CARDS ── */
+        .path-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0; }
+        .path-card { padding: 18px; border-radius: 8px; border: 2px solid #eaeaea; }
+        .path-card.via-inquiry { border-color: #6941c6; background: #f5f0ff; }
+        .path-card.via-admin   { border-color: #0a7146; background: #f0f9f4; }
+        .path-card h4 { margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+
+        /* ── STEP FLOW ── */
+        .step-list { list-style: none; padding: 0; margin: 14px 0; }
+        .step-list li {
+            display: flex; align-items: flex-start; gap: 14px;
+            padding: 13px 16px; background: #f8fafc;
+            border-radius: 8px; border: 1px solid #eaeaea; margin-bottom: 10px;
+        }
+        .step-num {
+            background: #2a5298; color: white; width: 28px; height: 28px;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-weight: bold; font-size: 0.85rem; flex-shrink: 0; margin-top: 2px;
+        }
+        .step-num.green  { background: #0a7146; }
+        .step-num.purple { background: #6941c6; }
+        .step-num.amber  { background: #b54708; }
+        .step-content strong { display: block; margin-bottom: 4px; color: #1e3c72; font-size: 0.93rem; }
+        .step-content span   { font-size: 0.87rem; color: #555; }
+
+        /* ── TABLES ── */
+        .data-table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.87rem; }
+        .data-table th, .data-table td { border: 1px solid #dde; padding: 10px 12px; text-align: left; }
+        .data-table th { background: #f2f6fc; color: #1e3c72; font-weight: 600; }
+        .data-table tr:nth-child(even) { background: #f9fafc; }
+        .data-table td strong { color: #1e3c72; }
+
+        /* ── BADGES ── */
+        .badge { display: inline-block; padding: 3px 10px; border-radius: 4px; font-size: 0.8rem; font-weight: 600; }
+        .badge-green  { background: #e7f6ec; color: #0a7146; }
+        .badge-amber  { background: #fef3e2; color: #b54708; }
+        .badge-blue   { background: #e8f0fe; color: #1e3c72; }
+        .badge-red    { background: #fde8e8; color: #9b1c1c; }
+        .badge-purple { background: #f5f0ff; color: #6941c6; }
+
+        /* ── CALLOUTS ── */
+        .note-box  { background: #f0f7ff; border-left: 4px solid #2a5298; padding: 14px 18px; margin: 16px 0; border-radius: 0 6px 6px 0; font-size: 0.9rem; }
+        .warn-box  { background: #fff7ed; border-left: 4px solid #b54708; padding: 14px 18px; margin: 16px 0; border-radius: 0 6px 6px 0; font-size: 0.9rem; }
+        .ok-box    { background: #f0fdf4; border-left: 4px solid #0a7146; padding: 14px 18px; margin: 16px 0; border-radius: 0 6px 6px 0; font-size: 0.9rem; }
+        .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin: 16px 0; }
+        .info-item { background: #f8fafc; border-top: 3px solid #2a5298; border-radius: 6px; padding: 16px; }
+        .info-item h5 { color: #1e3c72; margin-bottom: 6px; font-size: 0.88rem; }
+        .info-item p  { font-size: 0.85rem; margin: 0; color: #555; }
+
+        /* ── DIAGRAM ── */
+        .diagram-container {
+            position: relative; margin: 14px 0; border: 2px solid #eaeaea;
+            border-radius: 10px; background: #f8fafc; overflow: hidden; height: 720px;
+        }
+        .diagram-wrapper { width: 100%; height: 100%; overflow: auto; padding: 20px; display: flex; align-items: flex-start; justify-content: center; cursor: grab; }
+        .diagram-wrapper.grabbing { cursor: grabbing; }
+        .mermaid-output { min-height: 100px; }
+        .mermaid-output svg {transition: transform 0.1s ease; transform-origin: 0 0; cursor: grab;}
+        .mermaid-output svg:active {cursor: grabbing;}
+        .mermaid-loading { padding: 40px; text-align: center; color: #888; font-size: 0.9rem; }
+        .diagram-controls { position: absolute; top: 10px; right: 10px; display: flex; gap: 8px; z-index: 100; }
+        .control-btn {
+            background: white; border: 2px solid #2a5298; color: #2a5298;
+            padding: 7px 14px; border-radius: 6px; cursor: pointer;
+            font-weight: 600; font-size: 0.85rem; transition: all 0.22s ease;
+            display: flex; align-items: center; gap: 5px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+        .control-btn:hover { background: #2a5298; color: white; }
+        .zoom-controls { position: absolute; bottom: 10px; right: 10px; display: flex; gap: 6px; z-index: 100; }
+        .zoom-btn {
+            background: white; border: 2px solid #1e3c72; color: #1e3c72;
+            width: 38px; height: 38px; border-radius: 50%; cursor: pointer;
+            font-weight: bold; font-size: 17px; display: flex; align-items: center; justify-content: center;
+            transition: all 0.22s ease; box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+        .zoom-btn:hover { background: #1e3c72; color: white; }
+        .zoom-level { position: absolute; bottom: 12px; left: 12px; background: rgba(255,255,255,0.9); padding: 4px 10px; border-radius: 14px; font-size: 0.78rem; color: #1e3c72; font-weight: 600; }
+        .control-hint { position: absolute; top: 56px; right: 10px; background: rgba(30,60,114,0.88); color: white; padding: 7px 12px; border-radius: 14px; font-size: 0.78rem; z-index: 50; pointer-events: none; opacity: 0; transition: opacity 0.3s; }
+        .control-hint.show { opacity: 1; }
+
+        /* ── FULLSCREEN ── */
+        #fullscreenOverlay { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: white; z-index: 9999; }
+        #fullscreenOverlay.active { display: block; }
+        #fullscreenOverlay .diagram-container { position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; border: none; border-radius: 0; margin: 0; }
+        #fullscreenOverlay .diagram-controls { position: fixed; top: 18px; right: 18px; }
+        #fullscreenOverlay .zoom-controls { position: fixed; bottom: 18px; right: 18px; }
+        .close-fullscreen { background: #ff6b6b !important; border-color: #ff6b6b !important; color: white !important; }
+        .close-fullscreen:hover { background: #ff3838 !important; }
+
+        /* ── STATUS TABLE ── */
+        .status-table { width: 100%; border-collapse: collapse; font-size: 0.87rem; margin: 14px 0; }
+        .status-table th, .status-table td { border: 1px solid #dde; padding: 10px 12px; text-align: left; }
+        .status-table th { background: #2a5298; color: white; font-weight: 600; }
+        .status-table tr:nth-child(even) { background: #f9fafc; }
+
+        /* ── SECTION DIVIDER ── */
+        .section-divider { display: flex; align-items: center; gap: 14px; margin: 28px 0 18px; }
+        .section-divider h2 { border: none; padding: 0; margin: 0; flex-shrink: 0; font-size: 1.15rem; }
+        .section-divider::after { content: ''; flex: 1; height: 2px; background: #eaeaea; }
+
+        footer { text-align: center; margin-top: 36px; padding: 20px; color: #666; font-size: 0.85rem; border-top: 1px solid #eaeaea; }
+
+        @media (max-width: 768px) {
+            .two-col, .path-grid { flex-direction: column; grid-template-columns: 1fr; }
+            h1 { font-size: 1.6rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <header>
+        <div class="header-content">
+            <h1>Retailer Onboarding Process Flow</h1>
+            <p class="subtitle">
+                Complete workflow documentation covering dual onboarding entry points - Public Inquiry Form and Admin-Direct creation -
+                subscription assignment, KYC verification via DigiLocker (Aadhaar + PAN), and post-verification service enablement.
+            </p>
+            <span class="version-badge">Version 3.0 - Updated Flow</span>
+        </div>
+    </header>
+
+    <!-- TAB NAV -->
+    <div class="tab-nav">
+        <button class="tab-btn active" onclick="showTab('overview')">Process Overview</button>
+        <button class="tab-btn" onclick="showTab('inquiry')">Retailer Inquiry (Public Form)</button>
+        <button class="tab-btn" onclick="showTab('create')">Create Retailer (Admin)</button>
+        <button class="tab-btn" onclick="showTab('kyc')">KYC Verification</button>
+        <button class="tab-btn" onclick="showTab('flowchart')">Full Flow Diagram</button>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════
+         TAB 1 - OVERVIEW
+    ═══════════════════════════════════════════════ -->
+    <div class="tab-panel active" id="tab-overview">
+
+        <div class="two-col">
+            <!-- LEFT -->
+            <div class="col-left">
+                <div class="card card-blue">
+                    <h2>Two Entry Points for Retailer Onboarding</h2>
+                    <p>A retailer can be onboarded through one of two distinct entry paths. Both paths ultimately lead to a formal Retailer account being created by the Admin, followed by KYC verification on the Retailer side.</p>
+
+                    <div class="path-grid">
+                        <div class="path-card via-inquiry">
+                            <h4>🔗 Path 1 - Public Inquiry</h4>
+                            <p style="font-size:0.87rem;">Prospective retailer submits interest via a public-facing Inquiry Form. Admin reviews, approves, and creates the account.</p>
+                            <span class="badge badge-purple">Inquiry-led</span>
+                        </div>
+                        <div class="path-card via-admin">
+                            <h4>🛠 Path 2 - Admin Direct</h4>
+                            <p style="font-size:0.87rem;">Admin creates the retailer account directly from the Admin Panel without a prior inquiry submission.</p>
+                            <span class="badge badge-green">Admin-led</span>
+                        </div>
+                    </div>
+
+                    <div class="note-box">
+                        <strong>Key Rule:</strong> In both paths, the Retailer account is created only by the Admin - never automatically. The Inquiry Form creates an inquiry record only, not a Retailer account.
+                    </div>
+                </div>
+
+                <div class="card card-blue">
+                    <h2>High-Level Process Summary</h2>
+                    <ul class="step-list">
+                        <li>
+                            <div class="step-num purple">1</div>
+                            <div class="step-content">
+                                <strong>Entry - Inquiry or Admin-Direct</strong>
+                                <span>Retailer submits inquiry form (OTP-verified) OR Admin opens Create Retailer directly.</span>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="step-num">2</div>
+                            <div class="step-content">
+                                <strong>Admin Reviews Inquiry (if applicable)</strong>
+                                <span>Admin approves or rejects the inquiry from Manage Inquiry: Pending Inquiry.</span>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="step-num">3</div>
+                            <div class="step-content">
+                                <strong>Admin Creates Retailer Account</strong>
+                                <span>Admin completes the Create Retailer form: mandatory fields, Application Type, Plan, and Bank Details.</span>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="step-num green">4</div>
+                            <div class="step-content">
+                                <strong>Retailer Completes KYC</strong>
+                                <span>Retailer logs in and verifies Aadhaar (via DigiLocker) then PAN (DOB match). System auto-fills and locks verified fields.</span>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="step-num green">5</div>
+                            <div class="step-content">
+                                <strong>Services Assigned &amp; Retailer Activated</strong>
+                                <span>Admin assigns services via Membership: Manage Retailer: Link. Retailer re-logs and begins operations.</span>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="card card-blue">
+                    <h2>Duplicate Prevention Rules</h2>
+                    <table class="data-table">
+                        <thead>
+                            <tr><th>Check</th><th>Condition</th><th>Error Behaviour</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>Email + Mobile</strong></td><td>Both identical to existing retailer</td><td>Creation blocked - at least one must be unique</td></tr>
+                            <tr><td><strong>Email only</strong></td><td>Duplicate but mobile different</td><td>Allowed - creation proceeds</td></tr>
+                            <tr><td><strong>Mobile only</strong></td><td>Duplicate but email different</td><td>Allowed - creation proceeds</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- RIGHT -->
+            <div class="col-right">
+                <div class="card card-blue">
+                    <h2>End-to-End Flow at a Glance</h2>
+                    <div class="diagram-container" id="diagramContainerOverview">
+                        <div class="diagram-controls">
+                            <button class="control-btn" onclick="toggleFullscreen('overview')">⛶ Full Screen</button>
+                        </div>
+                        <div class="zoom-controls">
+                            <button  onmousewheel="zoomOut('overview')" class="zoom-btn" onclick="zoomOut('overview')">−</button>
+                            <button class="zoom-btn" onclick="resetZoom('overview')">⟳</button>
+                            <button onmousewheel="zoomIn('overview')" onmou class="zoom-btn" onclick="zoomIn('overview')">+</button>
+                        </div>
+                        <div class="zoom-level" id="zoomLevelOverview">100%</div>
+                        <div class="control-hint" id="controlHintOverview">Ctrl + Scroll to Zoom | Drag to Pan</div>
+                        <div class="diagram-wrapper" id="diagramWrapperOverview">
+                            <div class="mermaid-output" id="diagramOverview"><div class="mermaid-loading">Rendering diagram...</div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card card-blue">
+                    <h2>Final Status Reference</h2>
+                    <table class="status-table">
+                        <thead>
+                            <tr><th>Stage</th><th>Status</th><th>Fields Editable?</th><th>Next Action</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>Inquiry Submitted</strong></td><td><span class="badge badge-blue">Pending</span></td><td>N/A</td><td>Admin reviews</td></tr>
+                            <tr><td><strong>Inquiry Approved</strong></td><td><span class="badge badge-green">Approved</span></td><td>N/A - no further edits</td><td>Create Retailer prefilled</td></tr>
+                            <tr><td><strong>Inquiry Rejected</strong></td><td><span class="badge badge-red">Rejected</span></td><td>N/A - no further edits</td><td>Remark stored for audit</td></tr>
+                            <tr><td><strong>Retailer Created</strong></td><td><span class="badge badge-amber">KYC Pending</span></td><td>All fields editable</td><td>Retailer completes KYC</td></tr>
+                            <tr><td><strong>KYC Verified</strong></td><td><span class="badge badge-green">Verified</span></td><td>Government fields locked</td><td>Admin assigns services</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════
+         TAB 2 - INQUIRY SYSTEM
+    ═══════════════════════════════════════════════ -->
+    <div class="tab-panel" id="tab-inquiry">
+        <div class="two-col">
+            <div class="col-left">
+                <div class="card card-purple">
+                    <h2>5.16 Retailer Inquiry System</h2>
+                    <p>The Retailer Inquiry System provides a two-sided workflow. Prospective retailers submit an interest and onboarding inquiry via a public-facing form; the Admin reviews, approves, or rejects those inquiries from within the Admin Panel.</p>
+                    <div class="note-box">
+                        <strong>Important:</strong> The Inquiry Form does <em>not</em> create a Retailer account. It creates an inquiry record only. The Retailer account is created only after Admin approval through the standard Create Retailer workflow.
+                    </div>
+                </div>
+
+                <div class="card card-purple">
+                    <h2>5.16.1 Public Inquiry Form</h2>
+                    <p>A <strong>Sign Up Now</strong> button must be prominently displayed on the main platform login page. Clicking it redirects the user to a standalone, publicly accessible Retailer Inquiry Form - no authentication is required to access or submit this form.</p>
+
+                    <h3>Form Fields</h3>
+                    <table class="data-table">
+                        <thead>
+                            <tr><th>Field</th><th>Type</th><th>Required</th><th>Notes</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>Agency Name</strong></td><td>Text</td><td>Yes</td><td>Name of the business or agency</td></tr>
+                            <tr><td><strong>Business Type</strong></td><td>Single-select</td><td>Yes</td><td>Banking / Travel / Both</td></tr>
+                            <tr><td><strong>First Name</strong></td><td>Text</td><td>Yes</td><td>Contact person's first name</td></tr>
+                            <tr><td><strong>Last Name</strong></td><td>Text</td><td>Yes</td><td>Contact person's last name</td></tr>
+                            <tr><td><strong>Email</strong></td><td>Email</td><td>Yes</td><td>OTP verification required; credentials sent here upon approval</td></tr>
+                            <tr><td><strong>Mobile Number</strong></td><td>Numeric</td><td>Yes</td><td>OTP verification required; used for platform login</td></tr>
+                            <tr><td><strong>State</strong></td><td>Dropdown</td><td>Yes</td><td>Sourced from District Master</td></tr>
+                            <tr><td><strong>City</strong></td><td>Text</td><td>Yes</td><td>City of operation</td></tr>
+                            <tr><td><strong>Pincode</strong></td><td>Numeric</td><td>Yes</td><td>6-digit postal code</td></tr>
+                            <tr><td><strong>Message</strong></td><td>Textarea</td><td>No</td><td>Optional free-text message</td></tr>
+                        </tbody>
+                    </table>
+
+                    <h3>OTP Verification Rules</h3>
+                    <ul class="step-list">
+                        <li>
+                            <div class="step-num purple">M</div>
+                            <div class="step-content">
+                                <strong>Mobile OTP</strong>
+                                <span>OTP sent via SMS to entered mobile number. Must be verified before submission. Verified mobile also serves as the registered login identifier upon approval.</span>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="step-num purple">E</div>
+                            <div class="step-content">
+                                <strong>Email OTP</strong>
+                                <span>OTP sent to entered email address. Must be verified before submission. Login credentials are shared to this email upon Admin approval.</span>
+                            </div>
+                        </li>
+                    </ul>
+                    <div class="warn-box">Both Mobile OTP and Email OTP must be completed before the inquiry form can be submitted.</div>
+
+                    <h3>Post-Submission Behaviour</h3>
+                    <ul>
+                        <li>Prospective retailer receives an on-screen confirmation message stating the inquiry is received and under review.</li>
+                        <li>A confirmation notification may optionally be sent to the verified email.</li>
+                        <li>The submitted inquiry appears in the Admin panel under <strong>Manage Inquiry: Pending Inquiry</strong>.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="col-right">
+                <div class="card card-purple">
+                    <h2>5.16.2 Manage Inquiry (Admin Side)</h2>
+                    <p>A module called <strong>Manage Inquiry</strong> is available in the Admin panel, containing the sub-section <strong>Pending Inquiry</strong> which lists all submitted retailer inquiries awaiting Admin action.</p>
+
+                    <h3>Pending Inquiry List Columns</h3>
+                    <table class="data-table">
+                        <thead>
+                            <tr><th>Column</th><th>Description</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>Agency Name</strong></td><td>Name of the prospective retailer's business</td></tr>
+                            <tr><td><strong>Business Type</strong></td><td>Banking / Travel / Both</td></tr>
+                            <tr><td><strong>Contact Name</strong></td><td>First Name + Last Name</td></tr>
+                            <tr><td><strong>Mobile Number</strong></td><td>OTP-verified mobile</td></tr>
+                            <tr><td><strong>Email</strong></td><td>OTP-verified email</td></tr>
+                            <tr><td><strong>State / City / Pincode</strong></td><td>Location of operation</td></tr>
+                            <tr><td><strong>Submission Date &amp; Time</strong></td><td>Timestamp of form submission</td></tr>
+                            <tr><td><strong>Status</strong></td><td>Pending / Approved / Rejected</td></tr>
+                            <tr><td><strong>Actions</strong></td><td>Approve or Reject (based on status)</td></tr>
+                        </tbody>
+                    </table>
+
+                    <h3>Admin Actions per Inquiry Record</h3>
+                    <table class="data-table">
+                        <thead>
+                            <tr><th>Action</th><th>Behaviour</th><th>Notes</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="badge badge-green">Approve</span></td>
+                                <td>Redirects Admin to Create Retailer screen with pre-filled data from the inquiry (Agency Name, Contact details, Mobile, Email, State, City, Pincode, Business Type). Inquiry status updates to Approved.</td>
+                                <td>Admin must validate and complete all mandatory fields - bank details, subscription plan, KYC initiation - before saving.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge badge-red">Reject</span></td>
+                                <td>Admin must provide a rejection remark. Inquiry status updates to Rejected. No Retailer account is created.</td>
+                                <td>Rejection remarks stored for audit traceability. Prospect is not automatically notified unless a notification rule is configured.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <h3>Filter and Search Capabilities</h3>
+                    <ul>
+                        <li>Filter by <strong>Status</strong> (Pending / Approved / Rejected)</li>
+                        <li>Filter by <strong>Business Type</strong></li>
+                        <li>Filter by <strong>State</strong></li>
+                        <li>Filter by <strong>Date Range</strong></li>
+                    </ul>
+
+                    <div class="ok-box">
+                        Approved and Rejected inquiries remain visible in the list for audit purposes. Once an inquiry is Approved or Rejected, no further actions can be performed on that record.
+                    </div>
+
+                    <h3>Inquiry Flow Diagram</h3>
+                    <div class="diagram-container" id="diagramContainerInquiry">
+                        <div class="diagram-controls">
+                            <button class="control-btn" onclick="toggleFullscreen('inquiry')">⛶ Full Screen</button>
+                        </div>
+                        <div class="zoom-controls">
+                            <button class="zoom-btn" onclick="zoomOut('inquiry')">−</button>
+                            <button class="zoom-btn" onclick="resetZoom('inquiry')">⟳</button>
+                            <button class="zoom-btn" onclick="zoomIn('inquiry')">+</button>
+                        </div>
+                        <div class="zoom-level" id="zoomLevelInquiry">100%</div>
+                        <div class="control-hint" id="controlHintInquiry">Ctrl + Scroll to Zoom | Drag to Pan</div>
+                        <div class="diagram-wrapper" id="diagramWrapperInquiry">
+                            <div class="mermaid-output" id="diagramInquiry"><div class="mermaid-loading">Rendering diagram...</div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════
+         TAB 3 - CREATE RETAILER
+    ═══════════════════════════════════════════════ -->
+    <div class="tab-panel" id="tab-create">
+        <div class="two-col">
+            <div class="col-left">
+                <div class="card card-green">
+                    <h2>Create Retailer - Overview</h2>
+                    <p>This module is the <strong>main hub for retailer onboarding</strong> and the place where everything formally starts. When opened, a form appears to create a retailer and assign a <strong>Plan (Subscription)</strong>.</p>
+                    <p>KYC verification (Aadhaar &amp; PAN) is completed on the <strong>Retailer-side panel / APK</strong> - not here. To check whether a retailer is verified (KYC done / VPA created / QR generated), refer to <strong>Retailer Ops: Retailer Details</strong>.</p>
+
+                    <div class="ok-box"><strong>Key Note:</strong> This module only creates the retailer and assigns a subscription. Aadhaar/PAN verification is done on the retailer side. Services are assigned from Membership: Manage Retailer: Link.</div>
+
+                    <h3>Correct Onboarding Sequence</h3>
+                    <ul class="step-list">
+                        <li>
+                            <div class="step-num">1</div>
+                            <div class="step-content">
+                                <strong>Create Retailer + Assign Plan</strong>
+                                <span>Fill mandatory details, Application Type, Plan, and Bank Details - then submit.</span>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="step-num">2</div>
+                            <div class="step-content">
+                                <strong>For Plan and Retailer Changes</strong>
+                                <span>Use Edit Retailer for corrections or updates after creation.</span>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="step-num green">3</div>
+                            <div class="step-content">
+                                <strong>Verify KYC / VPA / QR</strong>
+                                <span>Track KYC status, VPA/QR creation, and retailer readiness via Retailer Details.</span>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="step-num green">4</div>
+                            <div class="step-content">
+                                <strong>Link Services</strong>
+                                <span>Enable required services from Membership: Manage Retailer: Link.</span>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="card card-green">
+                    <h2>Mandatory Form Fields</h2>
+                    <div class="note-box"><strong>Duplicate Rule:</strong> If a retailer already exists with both the same Email and Mobile, creation is blocked. At least one field must be unique.</div>
+                    <table class="data-table">
+                        <thead>
+                            <tr><th>Field</th><th>Notes</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>Application Type</strong></td><td>Banking (Utility) / Travel / Banking + Travel - at least one required</td></tr>
+                            <tr><td><strong>Company Name</strong></td><td>Example: ABC Services</td></tr>
+                            <tr><td><strong>First Name</strong></td><td>After KYC verification, name may auto-fill from Aadhaar</td></tr>
+                            <tr><td><strong>DOB</strong></td><td>DD-MM-YYYY format; retailer must be 18+</td></tr>
+                            <tr><td><strong>Email ID</strong></td><td>Retailer email; login credentials sent here</td></tr>
+                            <tr><td><strong>Mobile No</strong></td><td>Retailer mobile; used for platform login</td></tr>
+                            <tr><td><strong>State</strong></td><td>Cannot be empty</td></tr>
+                            <tr><td><strong>Plan</strong></td><td>Subscription must be selected; required before service assignment</td></tr>
+                        </tbody>
+                    </table>
+
+                    <h3>Optional Fields</h3>
+                    <div class="info-grid">
+                        <div class="info-item"><h5>Profile Photo</h5><p>Upload retailer profile picture if required.</p></div>
+                        <div class="info-item"><h5>Aadhaar Card No</h5><p>Optional here - KYC is completed on retailer side.</p></div>
+                        <div class="info-item"><h5>PAN Card Number</h5><p>Optional here - KYC is completed on retailer side.</p></div>
+                        <div class="info-item"><h5>Last Name</h5><p>Add if available.</p></div>
+                        <div class="info-item"><h5>Alternate Mobile</h5><p>Backup contact number.</p></div>
+                        <div class="info-item"><h5>GST No</h5><p>Add only if applicable.</p></div>
+                        <div class="info-item"><h5>Permanent Address</h5><p>Residential address of retailer.</p></div>
+                        <div class="info-item"><h5>Office Address</h5><p>Shop/office address if applicable.</p></div>
+                        <div class="info-item"><h5>District</h5><p>Select district if required.</p></div>
+                        <div class="info-item"><h5>Pincode</h5><p>Add pincode if available.</p></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-right">
+                <div class="card card-green">
+                    <h2>Retailer Bank Details - All Mandatory</h2>
+                    <div class="warn-box"><strong>Critical:</strong> Bank details are mandatory and will be used for VPA creation and QR collection operations on the Retailer-side APK. Once submitted, these details <strong>cannot be edited</strong>. Verify all information carefully before proceeding.</div>
+
+                    <div class="note-box">
+                        <strong>Why mandatory? The bank account serves two purposes:</strong>
+                        <ul style="margin-top:8px;">
+                            <li><strong>VPA Generation</strong> - the retailer bank account on which the Virtual Payment Address is generated.</li>
+                            <li><strong>QR Collection</strong> - the account where the retailer receives collections by generating a QR code (Retailer side / APK).</li>
+                        </ul>
+                    </div>
+
+                    <table class="data-table">
+                        <thead>
+                            <tr><th>Field</th><th>Description</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>Account Type</strong></td><td>Saving / Current - defines the account type</td></tr>
+                            <tr><td><strong>Business Name</strong></td><td>Example: General Store / Shoe Shop / Miscellaneous Stores</td></tr>
+                            <tr><td><strong>Account Holder Name</strong></td><td>Bank account holder name</td></tr>
+                            <tr><td><strong>Account Number</strong></td><td>Retailer bank account number</td></tr>
+                            <tr><td><strong>IFSC Code</strong></td><td>IFSC code of the bank branch</td></tr>
+                            <tr><td><strong>Seller Identifier</strong></td><td>Name displayed on QR (Example: ABC STORE PAY)</td></tr>
+                        </tbody>
+                    </table>
+
+                    <div class="warn-box"><strong>APK Note:</strong> VPA/QR operations are performed on the retailer-side APK (works only if APK is enabled) and may vary by user/device. Track status in Retailer Ops: Retailer Details.</div>
+                </div>
+
+                <div class="card card-green">
+                    <h2>Create Retailer - Process Diagram</h2>
+                    <div class="diagram-container" id="diagramContainerCreate">
+                        <div class="diagram-controls">
+                            <button class="control-btn" onclick="toggleFullscreen('create')">⛶ Full Screen</button>
+                        </div>
+                        <div class="zoom-controls">
+                            <button class="zoom-btn" onclick="zoomOut('create')">−</button>
+                            <button class="zoom-btn" onclick="resetZoom('create')">⟳</button>
+                            <button class="zoom-btn" onclick="zoomIn('create')">+</button>
+                        </div>
+                        <div class="zoom-level" id="zoomLevelCreate">100%</div>
+                        <div class="control-hint" id="controlHintCreate">Ctrl + Scroll to Zoom | Drag to Pan</div>
+                        <div class="diagram-wrapper" id="diagramWrapperCreate">
+                            <div class="mermaid-output" id="diagramCreate"><div class="mermaid-loading">Rendering diagram...</div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card card-blue">
+                    <h2>After Creating Retailer - Next Actions</h2>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <h5>✅ Check Verification &amp; Status</h5>
+                            <p>View KYC done / pending, VPA/QR generated status, and full retailer activity via <strong>Retailer Ops: Retailer Details</strong>.</p>
+                        </div>
+                        <div class="info-item">
+                            <h5>🔗 Assign Services &amp; Reports</h5>
+                            <p>Assign only relevant services/reports from <strong>Membership: Manage Retailer: Link</strong>.</p>
+                        </div>
+                    </div>
+                    <div class="ok-box"><strong>Best Practice:</strong> Always verify retailer readiness in Retailer Details before enabling services and operations.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════
+         TAB 4 - KYC VERIFICATION
+    ═══════════════════════════════════════════════ -->
+    <div class="tab-panel" id="tab-kyc">
+        <div class="two-col">
+            <div class="col-left">
+                <div class="card card-green">
+                    <h2>Manage KYC - Update Profiles</h2>
+                    <p>The <strong>Update Profiles</strong> module is where a retailer completes KYC verification using <strong>Aadhaar</strong> and <strong>PAN</strong>. Aadhaar is verified first through <strong>DigiLocker</strong> using the Generate URL action. After verification, the system auto-fills government-verified details and locks them from editing.</p>
+                    <p>Next, the retailer verifies PAN, where the system matches the Date of Birth on PAN with the Date of Birth from Aadhaar. Only when both match, the retailer is marked <strong>User Fully Verified</strong> and the <strong>Update KYC</strong> button becomes available. On successful KYC submission, a success message is shown and the system logs out automatically.</p>
+                    <div class="warn-box"><strong>Rule:</strong> Aadhaar verification must be completed first. PAN verification completes KYC only when the DOB matches between both documents.</div>
+                </div>
+
+                <div class="card card-green">
+                    <h2>KYC Form Sections</h2>
+                    <table class="data-table">
+                        <thead>
+                            <tr><th>Section</th><th>Content</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>Account Details</strong></td><td>System-linked read-only identifiers - Agent Type, Company Name, Admin ID, Admin Base URL, Merchant ID</td></tr>
+                            <tr><td><strong>Personal Details</strong></td><td>Aadhaar &amp; PAN inputs, basic personal fields (name, DOB, email, mobile). After Aadhaar verification, government fields become locked.</td></tr>
+                            <tr><td><strong>Address Details</strong></td><td>Permanent/Office address, state, district, city, pincode. May be auto-filled from Aadhaar and locked after verification.</td></tr>
+                            <tr><td><strong>Upload Document</strong></td><td>Supporting document upload - Choose File, File Name, File No, Upload Document button.</td></tr>
+                            <tr><td><strong>Actions</strong></td><td>Buttons change based on verification status. See Action Button rules below.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="card card-green">
+                    <h2>Action Button Rules</h2>
+                    <table class="data-table">
+                        <thead>
+                            <tr><th>Button</th><th>When It Appears</th><th>What It Does</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>Generate URL</strong></td><td>Available beside Aadhaar input at all times</td><td>Starts DigiLocker verification flow for Aadhaar</td></tr>
+                            <tr><td><strong>Verify</strong></td><td>Available beside PAN input - only after Aadhaar is verified</td><td>Validates PAN and checks DOB match with Aadhaar</td></tr>
+                            <tr><td><strong>Update KYC</strong></td><td>Visible only when User Fully Verified tag is shown</td><td>Finalises KYC and permanently locks the form</td></tr>
+                            <tr><td><strong>Update &amp; Close</strong></td><td>Visible when KYC is not fully verified</td><td>Updates non-KYC form data and closes. Does not complete KYC.</td></tr>
+                            <tr><td><strong>Close</strong></td><td>For fully verified users whose form is read-only</td><td>Closes the form - no further edits possible</td></tr>
+                        </tbody>
+                    </table>
+                    <div class="warn-box"><strong>Important:</strong> Once KYC is submitted successfully, the form is locked permanently. Government fields cannot be edited from this form. Profile updates must be done from Profile > My Profile on the Dashboard.</div>
+                </div>
+            </div>
+
+            <div class="col-right">
+                <div class="card card-green">
+                    <h2>Step 1 - Aadhaar Verification via DigiLocker</h2>
+                    <ul class="step-list">
+                        <li>
+                            <div class="step-num green">1</div>
+                            <div class="step-content">
+                                <strong>Open Manage KYC: Update Profiles</strong>
+                                <span>The KYC form loads with basic details pre-populated from the retailer account.</span>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="step-num green">2</div>
+                            <div class="step-content">
+                                <strong>Enter 12-digit Aadhaar Number</strong>
+                                <span>Ensure the number is correct before continuing. The number must be valid and not start with 0 or 1.</span>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="step-num green">3</div>
+                            <div class="step-content">
+                                <strong>Click Generate URL</strong>
+                                <span>Redirects the retailer to the official DigiLocker portal. Retailer completes OTP/consent verification as per DigiLocker requirements.</span>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="step-num green">4</div>
+                            <div class="step-content">
+                                <strong>DigiLocker Verification Completes</strong>
+                                <span>Aadhaar-verified data is returned to the form automatically.</span>
+                            </div>
+                        </li>
+                    </ul>
+                    <div class="ok-box"><strong>Example:</strong> If the retailer's first name was entered as "Raju" during onboarding but Aadhaar shows "Rajpal", the form updates it to "Rajpal" and the field becomes non-editable.</div>
+
+                    <h2 style="margin-top:20px;">Step 2 - Auto-fill &amp; Field Lock</h2>
+                    <p>Once Aadhaar verification succeeds, Aadhaar-based identity fields become the source of truth and cannot be changed from this form.</p>
+                    <table class="data-table">
+                        <thead><tr><th>Behaviour</th><th>Detail</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>Auto-filled fields</strong></td><td>Name, DOB, and other identity information populated from Aadhaar (as configured) - become read-only</td></tr>
+                            <tr><td><strong>Non-editable behaviour</strong></td><td>System prevents manual editing after government verification to avoid mismatch and compliance issues</td></tr>
+                            <tr><td><strong>Post-KYC profile updates</strong></td><td>Must be done from Profile > My Profile on the Dashboard - KYC fields remain locked</td></tr>
+                        </tbody>
+                    </table>
+                    <div class="note-box"><strong>Compliance Note:</strong> This prevents KYC tampering and ensures the retailer's operational profile matches official records.</div>
+
+                    <h2 style="margin-top:20px;">Step 3 - PAN Verification (DOB Match)</h2>
+                    <ul class="step-list">
+                        <li>
+                            <div class="step-num green">5</div>
+                            <div class="step-content">
+                                <strong>Enter PAN Card Number</strong>
+                                <span>Format: ABCDE1234F. The PAN must belong to the same individual as the Aadhaar.</span>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="step-num green">6</div>
+                            <div class="step-content">
+                                <strong>Click Verify</strong>
+                                <span>System validates PAN and checks whether DOB (PAN) matches DOB (Aadhaar).</span>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="step-num green">7</div>
+                            <div class="step-content">
+                                <strong>User Fully Verified Tag Appears</strong>
+                                <span>Only when Aadhaar is verified AND PAN DOB matches. This enables the final KYC submission button.</span>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="step-num green">8</div>
+                            <div class="step-content">
+                                <strong>Click Update KYC</strong>
+                                <span>Finalises KYC. System confirms with success message and logs the retailer out automatically.</span>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="step-num green">9</div>
+                            <div class="step-content">
+                                <strong>Re-Login to Access Services</strong>
+                                <span>After re-login, retailer can access services as per their verified KYC status.</span>
+                            </div>
+                        </li>
+                    </ul>
+                    <div class="warn-box"><strong>If DOB Mismatch:</strong> Confirm that the Aadhaar and PAN numbers belong to the same individual. The mismatch prevents KYC completion until resolved.</div>
+                </div>
+
+                <div class="card card-green">
+                    <h2>KYC Verification Flow Diagram</h2>
+                    <div class="diagram-container" id="diagramContainerKyc">
+                        <div class="diagram-controls">
+                            <button class="control-btn" onclick="toggleFullscreen('kyc')">⛶ Full Screen</button>
+                        </div>
+                        <div class="zoom-controls">
+                            <button class="zoom-btn" onclick="zoomOut('kyc')">−</button>
+                            <button class="zoom-btn" onclick="resetZoom('kyc')">⟳</button>
+                            <button class="zoom-btn" onclick="zoomIn('kyc')">+</button>
+                        </div>
+                        <div class="zoom-level" id="zoomLevelKyc">100%</div>
+                        <div class="control-hint" id="controlHintKyc">Ctrl + Scroll to Zoom | Drag to Pan</div>
+                        <div class="diagram-wrapper" id="diagramWrapperKyc">
+                            <div class="mermaid-output" id="diagramKyc"><div class="mermaid-loading">Rendering diagram...</div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════
+         TAB 5 - FULL FLOW DIAGRAM
+    ═══════════════════════════════════════════════ -->
+    <div class="tab-panel" id="tab-flowchart">
+        <div class="card card-blue">
+            <h2>Complete End-to-End Retailer Onboarding Flow</h2>
+            <p>This diagram consolidates both onboarding entry paths, the Admin inquiry management process, the Create Retailer workflow, and the retailer-side KYC verification into a single comprehensive view.</p>
+            <div class="diagram-container" id="diagramContainerFull" style="height:900px;">
+                <div class="diagram-controls">
+                    <button class="control-btn" onclick="toggleFullscreen('full')">⛶ Full Screen</button>
+                </div>
+                <div class="zoom-controls">
+                    <button class="zoom-btn" onclick="zoomOut('full')">−</button>
+                    <button class="zoom-btn" onclick="resetZoom('full')">⟳</button>
+                    <button class="zoom-btn" onclick="zoomIn('full')">+</button>
+                </div>
+                <div class="zoom-level" id="zoomLevelFull">100%</div>
+                <div class="control-hint" id="controlHintFull">Ctrl + Scroll to Zoom | Drag to Pan</div>
+                <div class="diagram-wrapper" id="diagramWrapperFull">
+                    <div class="mermaid-output" id="diagramFull"><div class="mermaid-loading">Rendering diagram...</div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Process Feature Summary -->
+        <div class="card card-blue" style="margin-top:0;">
+            <h2>Key Design Principles of the Updated Flow</h2>
+            <div class="info-grid">
+                <div class="info-item">
+                    <h5>Dual Entry Architecture</h5>
+                    <p>Retailer onboarding supports two entry points - public inquiry submission and Admin-direct creation - both converging at the same Create Retailer form.</p>
+                </div>
+                <div class="info-item">
+                    <h5>OTP-Verified Inquiry</h5>
+                    <p>Both mobile and email OTPs must be completed before an inquiry can be submitted, ensuring authentic contact details from the outset.</p>
+                </div>
+                <div class="info-item">
+                    <h5>Audit-Retained Inquiry Records</h5>
+                    <p>Approved and rejected inquiry records remain permanently visible with status and remarks for compliance and audit traceability.</p>
+                </div>
+                <div class="info-item">
+                    <h5>Immutable Bank Details</h5>
+                    <p>Bank details submitted during Create Retailer cannot be edited after submission, protecting VPA and QR collection integrity.</p>
+                </div>
+                <div class="info-item">
+                    <h5>Aadhaar-First KYC</h5>
+                    <p>Aadhaar must be verified via DigiLocker before PAN verification can proceed. The DOB on PAN is cross-matched with the Aadhaar DOB to confirm identity.</p>
+                </div>
+                <div class="info-item">
+                    <h5>Government Data Lock</h5>
+                    <p>After KYC completion, all Aadhaar-sourced fields are permanently locked. Profile updates must go through Profile > My Profile on the dashboard.</p>
+                </div>
+                <div class="info-item">
+                    <h5>Auto Logout on KYC Completion</h5>
+                    <p>The system automatically logs out the retailer after successful KYC submission to refresh access permissions for newly enabled services.</p>
+                </div>
+                <div class="info-item">
+                    <h5>Service Assignment as Final Step</h5>
+                    <p>Services are always assigned after KYC verification is confirmed - never before - through Membership: Manage Retailer: Link.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div><!-- /container -->
+
+<!-- FULLSCREEN OVERLAY -->
+<div id="fullscreenOverlay">
+    <div class="diagram-container">
+        <div class="diagram-controls">
+            <button class="control-btn close-fullscreen" onclick="closeFullscreenOverlay()">✕ Exit Fullscreen</button>
+        </div>
+        <div class="zoom-controls">
+            <button class="zoom-btn" onclick="zoomOut('fs')">−</button>
+            <button class="zoom-btn" onclick="resetZoom('fs')">⟳</button>
+            <button class="zoom-btn" onclick="zoomIn('fs')">+</button>
+        </div>
+        <div class="zoom-level" id="zoomLevelFs">100%</div>
+        <div class="control-hint" id="controlHintFs">Ctrl + Scroll to Zoom | Drag to Pan</div>
+        <div class="diagram-wrapper" id="diagramWrapperFs">
+            <div class="mermaid-output" id="diagramFs"></div>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <p>Retailer Onboarding Process Documentation &nbsp;|&nbsp; System Administration Guide &nbsp;|&nbsp; Updated Flow - Dual Entry (Inquiry + Admin Direct) + DigiLocker KYC &nbsp;|&nbsp; Version 3.0</p>
+</footer>
+
+<script>
+    // ── MERMAID DIAGRAM SOURCES ──
+    const DIAGRAM_SOURCES = {
+    "diagramOverview": "flowchart TD\n    classDef start    fill:#1e3c72,color:#fff,stroke:#1e3c72,stroke-width:2px\n    classDef process  fill:#2a5298,color:#fff,stroke:#2a5298,stroke-width:2px\n    classDef decision fill:#ff6b6b,color:#fff,stroke:#ff6b6b,stroke-width:2px\n    classDef inquiry  fill:#6941c6,color:#fff,stroke:#6941c6,stroke-width:2px\n    classDef kyc      fill:#0a7146,color:#fff,stroke:#0a7146,stroke-width:2px\n    classDef stop     fill:#ff3838,color:#fff,stroke:#ff3838,stroke-width:2px\n    classDef done     fill:#1dd1a1,color:#fff,stroke:#1dd1a1,stroke-width:2px\n    S([START - Retailer Onboarding]):::start\n    S --> Path{Entry Point}:::decision\n    Path -->|Public Inquiry Form| INQ[Retailer Submits Inquiry Form]:::inquiry\n    Path -->|Admin Direct| ADMIN[Admin Opens Create Retailer Form]:::process\n    INQ --> PEND[Inquiry in Admin Panel Pending]:::inquiry\n    PEND --> REVIEW{Admin Reviews Inquiry}:::decision\n    REVIEW -->|Reject| REJ[Inquiry Rejected Remark Recorded]:::stop\n    REVIEW -->|Approve| PREFILL[Create Retailer Form Pre-filled]:::process\n    PREFILL --> CR[Admin Completes Create Retailer Form]:::process\n    ADMIN --> CR\n    CR --> DUP{Email and Mobile Both Duplicate?}:::decision\n    DUP -->|Yes| DUPSTOP[Creation Blocked]:::stop\n    DUP -->|No| CRED[Retailer Account Created Credentials Sent]:::process\n    CRED --> LOGIN[Retailer Logs In - Manage KYC]:::kyc\n    LOGIN --> AADH[Enter Aadhaar - Click Generate URL]:::kyc\n    AADH --> DIGIOK{DigiLocker Verified?}:::decision\n    DIGIOK -->|No| DIGIFAIL[Verification Failed - Retry]:::stop\n    DIGIOK -->|Yes| AUTOFILL[Fields Auto-filled and Locked]:::kyc\n    AUTOFILL --> PAN[Enter PAN Number - Click Verify]:::kyc\n    PAN --> PANMATCH{DOB Match PAN equals Aadhaar?}:::decision\n    PANMATCH -->|No| PANFAIL[DOB Mismatch - Retry]:::stop\n    PANMATCH -->|Yes| FULLVERIFIED[User Fully Verified - Update KYC]:::kyc\n    FULLVERIFIED --> LOGOUT[Auto Logout - Re-Login]:::kyc\n    LOGOUT --> SERVICES[Admin Assigns Services via Membership]:::process\n    SERVICES --> END([DONE - Retailer Fully Onboarded]):::done",
+    "diagramInquiry": "flowchart TD\n    classDef start    fill:#1e3c72,color:#fff,stroke:#1e3c72,stroke-width:2px\n    classDef inquiry  fill:#6941c6,color:#fff,stroke:#6941c6,stroke-width:2px\n    classDef decision fill:#ff6b6b,color:#fff,stroke:#ff6b6b,stroke-width:2px\n    classDef process  fill:#2a5298,color:#fff,stroke:#2a5298,stroke-width:2px\n    classDef stop     fill:#ff3838,color:#fff,stroke:#ff3838,stroke-width:2px\n    classDef done     fill:#1dd1a1,color:#fff,stroke:#1dd1a1,stroke-width:2px\n    A([START - Prospective Retailer on Login Page]):::start\n    A --> B[Clicks Sign Up Now Button]:::inquiry\n    B --> C[Redirected to Public Retailer Inquiry Form]:::inquiry\n    C --> D[Fills Form - Agency Name, Business Type, Name, Email, Mobile, State, City, Pincode]:::inquiry\n    D --> E{Mobile OTP Verified?}:::decision\n    E -->|No| E2[Mobile OTP Failed - Retry]:::stop\n    E -->|Yes| F{Email OTP Verified?}:::decision\n    F -->|No| F2[Email OTP Failed - Retry]:::stop\n    F -->|Yes| G[Form Submitted Successfully]:::inquiry\n    G --> H[On-screen Confirmation - Inquiry Under Review]:::inquiry\n    G --> I[Inquiry Record Created in Admin Panel]:::process\n    I --> J{Admin Reviews Inquiry}:::decision\n    J -->|Reject| K[Rejection Remark Recorded - Status Rejected]:::stop\n    J -->|Approve| L[Create Retailer Form Pre-filled with Inquiry Data]:::process\n    L --> M[Admin Completes Bank Details and Plan]:::process\n    M --> N([NEXT - Proceeds to Create Retailer Flow]):::done",
+    "diagramCreate": "flowchart TD\n    classDef start    fill:#1e3c72,color:#fff,stroke:#1e3c72,stroke-width:2px\n    classDef process  fill:#2a5298,color:#fff,stroke:#2a5298,stroke-width:2px\n    classDef decision fill:#ff6b6b,color:#fff,stroke:#ff6b6b,stroke-width:2px\n    classDef input    fill:#4ecdc4,color:#fff,stroke:#4ecdc4,stroke-width:2px\n    classDef inquiry  fill:#6941c6,color:#fff,stroke:#6941c6,stroke-width:2px\n    classDef stop     fill:#ff3838,color:#fff,stroke:#ff3838,stroke-width:2px\n    classDef done     fill:#1dd1a1,color:#fff,stroke:#1dd1a1,stroke-width:2px\n    A([START - Admin Create Retailer]):::start\n    A --> ENTRY{Entry Source}:::decision\n    ENTRY -->|Via Approved Inquiry| PREFILL[Pre-filled Form from Inquiry Data]:::inquiry\n    ENTRY -->|Direct Admin Creation| BLANK[Blank Create Retailer Form]:::process\n    PREFILL --> FORM[Fill Mandatory Fields - App Type, Company, Name, DOB, Email, Mobile, State, Plan]:::input\n    BLANK --> FORM\n    FORM --> DUP{Email and Mobile Both Duplicate?}:::decision\n    DUP -->|Yes| DUPSTOP[STOP - At least one field must be unique]:::stop\n    DUP -->|No| BANK[Fill Retailer Bank Details - Account Type, Business Name, Account No, IFSC]:::input\n    BANK --> BANKWARN[IMPORTANT - Bank details cannot be edited after submission]:::process\n    BANKWARN --> SUBMIT[Admin Submits Form]:::process\n    SUBMIT --> CREATED[Retailer Account Created - Credentials Sent to Email]:::done\n    CREATED --> NEXT1[Check KYC Status via Retailer Details]:::process\n    CREATED --> NEXT2[Retailer Completes KYC on Retailer Panel]:::process\n    NEXT2 --> NEXT3[Admin Assigns Services via Membership]:::process\n    NEXT3 --> END([DONE - Retailer Operational]):::done",
+    "diagramKyc": "flowchart TD\n    classDef start    fill:#1e3c72,color:#fff,stroke:#1e3c72,stroke-width:2px\n    classDef kyc      fill:#0a7146,color:#fff,stroke:#0a7146,stroke-width:2px\n    classDef decision fill:#ff6b6b,color:#fff,stroke:#ff6b6b,stroke-width:2px\n    classDef stop     fill:#ff3838,color:#fff,stroke:#ff3838,stroke-width:2px\n    classDef done     fill:#1dd1a1,color:#fff,stroke:#1dd1a1,stroke-width:2px\n    classDef lock     fill:#54a0ff,color:#fff,stroke:#54a0ff,stroke-width:2px\n    A([START - Retailer Logs In - Manage KYC - Update Profiles]):::start\n    A --> B[KYC Form Loads with Basic Retailer Details]:::kyc\n    B --> C[Enter 12-digit Aadhaar Number]:::kyc\n    C --> D[Click Generate URL]:::kyc\n    D --> E[Redirected to DigiLocker - OTP and Consent Verification]:::kyc\n    E --> F{DigiLocker Verification Successful?}:::decision\n    F -->|No| F2[Aadhaar Verification Failed - Check Number and Retry]:::stop\n    F -->|Yes| G[Aadhaar Verified - Data Returned to Form]:::kyc\n    G --> H[Fields Auto-filled from Aadhaar - Name, DOB, Address]:::lock\n    H --> I[Aadhaar Fields Locked - Non-Editable Hereafter]:::lock\n    I --> J[Enter PAN Card Number - Format ABCDE1234F]:::kyc\n    J --> K[Click Verify]:::kyc\n    K --> L{DOB Match - PAN DOB equals Aadhaar DOB?}:::decision\n    L -->|No| L2[DOB Mismatch - Confirm Documents Belong to Same Individual]:::stop\n    L -->|Yes| M[PAN Verified - User Fully Verified Tag Shown]:::kyc\n    M --> N[Click Update KYC Button]:::kyc\n    N --> O[KYC Updated Successfully - Form Permanently Locked]:::done\n    O --> P[Auto Logout]:::kyc\n    P --> Q[Retailer Re-Logs In - Services Now Accessible]:::done\n    Q --> R([DONE - KYC Complete and Retailer Verified]):::done",
+    "diagramFull": "flowchart TD\n    classDef start    fill:#1e3c72,color:#fff,stroke:#1e3c72,stroke-width:2px\n    classDef process  fill:#2a5298,color:#fff,stroke:#2a5298,stroke-width:2px\n    classDef decision fill:#ff6b6b,color:#fff,stroke:#ff6b6b,stroke-width:2px\n    classDef inquiry  fill:#6941c6,color:#fff,stroke:#6941c6,stroke-width:2px\n    classDef kyc      fill:#0a7146,color:#fff,stroke:#0a7146,stroke-width:2px\n    classDef lock     fill:#54a0ff,color:#fff,stroke:#54a0ff,stroke-width:2px\n    classDef stop     fill:#ff3838,color:#fff,stroke:#ff3838,stroke-width:2px\n    classDef done     fill:#1dd1a1,color:#fff,stroke:#1dd1a1,stroke-width:2px\n    classDef bank     fill:#f0932b,color:#fff,stroke:#f0932b,stroke-width:2px\n    START([START - Retailer Onboarding Begins]):::start\n    START --> ENTRY{Onboarding Entry Point}:::decision\n    ENTRY -->|Public Inquiry Form| INQ_START[Prospective Retailer Visits Login Page]:::inquiry\n    INQ_START --> SIGNUP[Clicks Sign Up Now - Redirected to Inquiry Form]:::inquiry\n    SIGNUP --> FILL[Fills Inquiry Form - Agency Name, Business Type, Name, Email, Mobile, Location]:::inquiry\n    FILL --> OTP_M{Mobile OTP Verified?}:::decision\n    OTP_M -->|No| OTP_M_FAIL[Mobile OTP Failed - Retry]:::stop\n    OTP_M -->|Yes| OTP_E{Email OTP Verified?}:::decision\n    OTP_E -->|No| OTP_E_FAIL[Email OTP Failed - Retry]:::stop\n    OTP_E -->|Yes| INQ_SUBMIT[Inquiry Submitted - Confirmation Shown]:::inquiry\n    INQ_SUBMIT --> INQ_ADMIN[Inquiry in Admin Panel - Pending Inquiry]:::process\n    INQ_ADMIN --> ADMIN_REVIEW{Admin Reviews Inquiry Record}:::decision\n    ADMIN_REVIEW -->|Reject| INQ_REJ[Inquiry Rejected - Remark Recorded - Audit Retained]:::stop\n    ADMIN_REVIEW -->|Approve| INQ_APPROVE[Create Retailer Form Opens Pre-filled - Status Approved]:::process\n    ENTRY -->|Admin Direct Creation| ADMIN_OPEN[Admin Opens Blank Create Retailer Form]:::process\n    INQ_APPROVE --> CR_FORM[Complete Create Retailer Form - App Type, Company, Name, DOB, Email, Mobile, State, Plan]:::process\n    ADMIN_OPEN --> CR_FORM\n    CR_FORM --> DUP_CHECK{Email and Mobile Both Duplicate?}:::decision\n    DUP_CHECK -->|Yes| DUP_STOP[Creation Blocked - At least one must be unique]:::stop\n    DUP_CHECK -->|No| BANK_FORM[Fill Bank Details - Account Type, Business Name, Account No, IFSC, Seller ID]:::bank\n    BANK_FORM --> BANK_WARN[Verify Bank Details - Cannot Be Edited After Submission]:::bank\n    BANK_WARN --> CR_SUBMIT[Admin Submits Create Retailer Form]:::process\n    CR_SUBMIT --> CRED_SENT[Retailer Account Created - Credentials Sent to Email]:::done\n    CRED_SENT --> RET_LOGIN[Retailer Logs In - Manage KYC Update Profiles]:::kyc\n    RET_LOGIN --> AADH_ENTER[Enter 12-digit Aadhaar Number]:::kyc\n    AADH_ENTER --> GEN_URL[Click Generate URL]:::kyc\n    GEN_URL --> DIGI[DigiLocker Portal Opens - OTP and Consent]:::kyc\n    DIGI --> DIGI_OK{DigiLocker Aadhaar Verified?}:::decision\n    DIGI_OK -->|No| DIGI_FAIL[DigiLocker Failed - Verify Aadhaar and Retry]:::stop\n    DIGI_OK -->|Yes| AADH_OK[Aadhaar Verified - Data Returned from DigiLocker]:::kyc\n    AADH_OK --> AUTOFILL[Fields Auto-filled - Name, DOB, Address from Aadhaar]:::lock\n    AUTOFILL --> FIELDLOCK[Aadhaar Fields Locked - Non-Editable]:::lock\n    FIELDLOCK --> PAN_ENTER[Enter PAN Card Number - Format ABCDE1234F]:::kyc\n    PAN_ENTER --> PAN_VERIFY[Click Verify]:::kyc\n    PAN_VERIFY --> PAN_DOB{DOB Match - PAN DOB equals Aadhaar DOB?}:::decision\n    PAN_DOB -->|No Match| PAN_FAIL[DOB Mismatch - Same Individual Required - Retry]:::stop\n    PAN_DOB -->|Match| PAN_OK[PAN Verified - User Fully Verified Tag Shown]:::kyc\n    PAN_OK --> UPDATE_KYC[Click Update KYC Button]:::kyc\n    UPDATE_KYC --> KYC_SUCCESS[KYC Updated Successfully - Form Permanently Locked]:::done\n    KYC_SUCCESS --> AUTO_LOGOUT[System Auto-Logout]:::kyc\n    AUTO_LOGOUT --> RELOGIN[Retailer Re-Logs In]:::kyc\n    RELOGIN --> ADMIN_SERVICES[Admin Assigns Services via Membership - Manage Retailer - Link]:::process\n    ADMIN_SERVICES --> ACTIVE([DONE - Retailer Fully Onboarded and Operational]):::done"
+};
+
+    async function renderAllDiagrams() {
+        const ids = Object.keys(DIAGRAM_SOURCES);
+        for (let i = 0; i < ids.length; i++) {
+            const id = ids[i];
+            await renderDiagram(id, DIAGRAM_SOURCES[id]);
+        }
+    }
+
+    async function renderDiagram(id, source) {
+        const container = document.getElementById(id);
+        if (!container) return;
+        try {
+            const { svg } = await mermaid.render('svg_' + id + '_' + Date.now(), source);
+            container.innerHTML = svg;
+            // Make SVG responsive
+            const svgEl = container.querySelector('svg');
+            if (svgEl) {
+                svgEl.style.maxWidth = 'none';
+                svgEl.style.transformOrigin = '0 0';
+                //svgEl.addEventListener("mousemove", setupDrag("overview"))
+            }
+        } catch(e) {
+            container.innerHTML = '<div style="color:red;padding:20px;">Diagram error: ' + e.message + '</div>';
+            console.error('Mermaid error for', id, e);
+        }
+    }
+
+    async function renderFsDiagram(sourceId) {
+        const source = DIAGRAM_SOURCES[sourceId];
+        if (!source) return;
+        const fsContainer = document.getElementById('diagramFs');
+        if (!fsContainer) return;
+        fsContainer.innerHTML = '<div style="padding:20px;color:#666;">Rendering...</div>';
+        try {
+            const { svg } = await mermaid.render('svg_fs_' + Date.now(), source);
+            fsContainer.innerHTML = svg;
+            const svgEl = fsContainer.querySelector('svg');
+            if (svgEl) {
+                svgEl.style.maxWidth = 'none';
+                svgEl.style.transformOrigin = '0 0';
+            }
+        } catch(e) {
+            fsContainer.innerHTML = '<div style="color:red;padding:20px;">Diagram error: ' + e.message + '</div>';
+        }
+    }
+
+    mermaid.initialize({
+        startOnLoad: false,
+        theme: 'default',
+        securityLevel: 'loose',
+        flowchart: { useMaxWidth: false, htmlLabels: true, curve: 'basis' }
+    });
+
+    // ── TAB SWITCHING ──
+    function showTab(name) {
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById('tab-' + name).classList.add('active');
+        const idx = ['overview','inquiry','create','kyc','flowchart'].indexOf(name);
+        document.querySelectorAll('.tab-btn')[idx].classList.add('active');
+    }
+
+    // ── ZOOM STATE per diagram key ──
+    const scaleMap = {};
+    function getScale(key) { return scaleMap[key] || 1; }
+    function setScale(key, v) { scaleMap[key] = Math.min(4, Math.max(0.2, v)); }
+
+    // Map key -> element IDs
+    const keyMap = {
+        overview: { wrapper:'diagramWrapperOverview', el:'diagramOverview', level:'zoomLevelOverview', hint:'controlHintOverview' },
+        inquiry:  { wrapper:'diagramWrapperInquiry',  el:'diagramInquiry',  level:'zoomLevelInquiry',  hint:'controlHintInquiry'  },
+        create:   { wrapper:'diagramWrapperCreate',   el:'diagramCreate',   level:'zoomLevelCreate',   hint:'controlHintCreate'   },
+        kyc:      { wrapper:'diagramWrapperKyc',      el:'diagramKyc',      level:'zoomLevelKyc',      hint:'controlHintKyc'      },
+        full:     { wrapper:'diagramWrapperFull',      el:'diagramFull',     level:'zoomLevelFull',     hint:'controlHintFull'     },
+        fs:       { wrapper:'diagramWrapperFs',        el:'diagramFs',       level:'zoomLevelFs',       hint:'controlHintFs'       }
+    };
+
+    function getEls(key) {
+        const ids = keyMap[key];
+        if (!ids) return {};
+        return {
+            wrapper: document.getElementById(ids.wrapper),
+            el:      document.getElementById(ids.el),
+            level:   document.getElementById(ids.level),
+            hint:    document.getElementById(ids.hint)
+        };
+    }
+
+    function applyZoom(key, origin = null) {
+        const s = getScale(key);
+        const { el, wrapper, level } = getEls(key);
+        if (!el || !wrapper) return;
+
+        const svgEl = el.querySelector('svg') || el;
+
+        // Default origin = top-left
+        let offsetX = 0;
+        let offsetY = 0;
+
+        if (origin) {
+            const rect = wrapper.getBoundingClientRect();
+            offsetX = origin.x - rect.left + wrapper.scrollLeft;
+            offsetY = origin.y - rect.top + wrapper.scrollTop;
+        }
+
+        const prevScale = svgEl._scale || 1;
+        svgEl._scale = s;
+
+        svgEl.style.transformOrigin = '0 0';
+        svgEl.style.transform = `scale(${s})`;
+
+        // Adjust scroll to keep focus point stable
+        if (origin) {
+            wrapper.scrollLeft = (offsetX * (s / prevScale)) - (origin.x - wrapper.getBoundingClientRect().left);
+            wrapper.scrollTop  = (offsetY * (s / prevScale)) - (origin.y - wrapper.getBoundingClientRect().top);
+        }
+
+        if (level) level.textContent = Math.round(s * 100) + '%';
+    }
+
+    function zoomIn(key, e = null) {
+        setScale(key, getScale(key) + 0.2);
+        applyZoom(key, e ? { x: e.clientX, y: e.clientY } : null);
+    }
+
+    function zoomOut(key, e = null) {
+        setScale(key, getScale(key) - 0.2);
+        applyZoom(key, e ? { x: e.clientX, y: e.clientY } : null);
+    }
+
+    function resetZoom(key) {
+        setScale(key, 1);
+        applyZoom(key);
+        const { wrapper } = getEls(key);
+        if (wrapper) { wrapper.scrollLeft = 0; wrapper.scrollTop = 0; }
+    }
+
+    // ── DRAG PAN (shared state) ──
+    let drag = { active: false, key: null, startX: 0, startY: 0, sl: 0, st: 0 };
+
+    function setupDrag(key) {
+        const { wrapper } = getEls(key);
+        if (!wrapper || wrapper._dragReady) return;
+        wrapper._dragReady = true;
+
+        wrapper.addEventListener('mousedown', e => {
+            if (e.target.closest('button')) return;
+
+            drag.active = true;
+            drag.key    = key;
+            drag.startX = e.clientX;
+            drag.startY = e.clientY;
+            drag.sl     = wrapper.scrollLeft;
+            drag.st     = wrapper.scrollTop;
+
+            wrapper.classList.add('grabbing');
+        });
+
+        wrapper.addEventListener('wheel', e => {
+            if (e.ctrlKey) {
+                e.preventDefault();
+                if (e.deltaY < 0) {
+                    zoomIn(key, e);
+                } else {
+                    zoomOut(key, e);
+                }
+            }
+        }, { passive: false });
+
+        // Double click to zoom
+        wrapper.addEventListener('dblclick', e => {
+            e.preventDefault();
+
+            if (getScale(key) < 2) {
+                zoomIn(key, e);   // zoom into clicked point
+            } else {
+                resetZoom(key);   // reset if already zoomed
+            }
+        });
+    }
+
+    document.addEventListener('mousemove', e => {
+        if (!drag.active) return;
+        const { wrapper } = getEls(drag.key);
+        if (!wrapper) return;
+        wrapper.scrollLeft = drag.sl - (e.clientX - drag.startX);
+        wrapper.scrollTop  = drag.st  - (e.clientY - drag.startY);
+    });
+
+    document.addEventListener('mouseup', () => {
+        if (!drag.active) return;
+        drag.active = false;
+        const { wrapper } = getEls(drag.key);
+        if (wrapper) wrapper.classList.remove('grabbing');
+    });
+
+    // ── FULLSCREEN ──
+    let currentFsKey = null;
+
+    function toggleFullscreen(key) {
+        currentFsKey = key;
+        const overlay = document.getElementById('fullscreenOverlay');
+        overlay.classList.add('active');
+        document.body.style.overflow = 'auto';
+        setScale('fs', 1);
+        applyZoom('fs');
+        setupDrag('fs');
+        const sourceId = 'diagram' + key.charAt(0).toUpperCase() + key.slice(1);
+        setTimeout(() => {
+            renderFsDiagram(sourceId);
+        }, 50);
+    }
+
+    function closeFullscreenOverlay() {
+        const overlay = document.getElementById('fullscreenOverlay');
+        if (!overlay) return;
+
+        overlay.classList.remove('active');
+
+        document.body.style.overflow = 'auto';
+
+        currentFsKey = null;
+    }  
+
+    // Make closeFullscreenOverlay globally accessible (for the button onclick)
+    window.closeFullscreenOverlay = closeFullscreenOverlay;
+    window.toggleFullscreen = toggleFullscreen;
+    window.zoomIn = zoomIn;
+    window.zoomOut = zoomOut;
+    window.resetZoom = resetZoom;
+    window.showTab = showTab;
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', e => {
+        const fsActive = document.getElementById('fullscreenOverlay').classList.contains('active');
+        if (e.key === 'Escape' && fsActive) { closeFullscreenOverlay(); return; }
+        if (e.ctrlKey && fsActive) {
+            if (e.key === '=' || e.key === '+') { e.preventDefault(); zoomIn('fs'); }
+            else if (e.key === '-')             { e.preventDefault(); zoomOut('fs'); }
+            else if (e.key === '0')             { e.preventDefault(); resetZoom('fs'); }
+        }
+    });
+
+    // Also close fullscreen if overlay background is clicked directly
+    document.getElementById('fullscreenOverlay').addEventListener('mousedown', e => {
+        if (e.target === document.getElementById('fullscreenOverlay')) closeFullscreenOverlay();
+    });
+
+    // ── INIT DRAG ON ALL WRAPPERS ──
+    window.addEventListener('load', () => {
+        Object.keys(keyMap).forEach(key => setupDrag(key));
+        renderAllDiagrams();
+    });
+</script>
+</body>
+</html>
