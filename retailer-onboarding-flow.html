@@ -879,7 +879,8 @@
             // Make SVG responsive
             const svgEl = container.querySelector('svg');
             if (svgEl) {
-                svgEl.style.maxWidth = 'none';
+                svgEl.style.maxWidth = '1000px';
+                svgEl.style.maxHeight = '1000px';
                 svgEl.style.transformOrigin = '0 0';
                 //svgEl.addEventListener("mousemove", setupDrag("overview"))
             }
@@ -900,7 +901,8 @@
             fsContainer.innerHTML = svg;
             const svgEl = fsContainer.querySelector('svg');
             if (svgEl) {
-                svgEl.style.maxWidth = 'none';
+                svgEl.style.maxWidth = '1000px';
+                svgEl.style.maxHeight = '1000px';
                 svgEl.style.transformOrigin = '0 0';
             }
         } catch(e) {
